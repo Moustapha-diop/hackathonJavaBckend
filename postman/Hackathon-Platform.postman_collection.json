@@ -1,0 +1,446 @@
+{
+  "info": {
+    "name": "Hackathon Platform API",
+    "description": "Collection de test pour le backend Spring Core MVC de la plateforme de gestion de Hackathon.\n\nOrdre d'execution recommande : Auth (login admin) -> Auth (register participant/jury) -> Teams -> Projects -> Jury -> Leaderboard -> Admin.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "baseUrl", "value": "http://localhost:8080/hackathon-platform-backend" },
+    { "key": "adminToken", "value": "" },
+    { "key": "participantToken", "value": "" },
+    { "key": "participant2Token", "value": "" },
+    { "key": "juryToken", "value": "" },
+    { "key": "teamId", "value": "" },
+    { "key": "projectId", "value": "" },
+    { "key": "userIdToManage", "value": "" }
+  ],
+  "item": [
+    {
+      "name": "1. Auth",
+      "item": [
+        {
+          "name": "Login Admin (compte par defaut)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set('adminToken', data.token);",
+                  "pm.test('Status 200', () => pm.response.to.have.status(200));",
+                  "pm.test('Token present', () => pm.expect(data.token).to.be.a('string'));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"admin\",\n  \"password\": \"Admin@123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] }
+          }
+        },
+        {
+          "name": "Register Participant 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": { "exec": ["pm.test('Status 201', () => pm.response.to.have.status(201));"] }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"pape\",\n  \"email\": \"pape@example.com\",\n  \"password\": \"Passer123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/register", "host": ["{{baseUrl}}"], "path": ["api", "auth", "register"] }
+          }
+        },
+        {
+          "name": "Register Participant 2",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"fatou\",\n  \"email\": \"fatou@example.com\",\n  \"password\": \"Passer123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/register", "host": ["{{baseUrl}}"], "path": ["api", "auth", "register"] }
+          }
+        },
+        {
+          "name": "Register Jury",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"jury1\",\n  \"email\": \"jury1@example.com\",\n  \"password\": \"Passer123\",\n  \"role\": \"ROLE_JURY\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/register", "host": ["{{baseUrl}}"], "path": ["api", "auth", "register"] }
+          }
+        },
+        {
+          "name": "Login Participant 1",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set('participantToken', data.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"pape\",\n  \"password\": \"Passer123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] }
+          }
+        },
+        {
+          "name": "Login Participant 2",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set('participant2Token', data.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"fatou\",\n  \"password\": \"Passer123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] }
+          }
+        },
+        {
+          "name": "Login Jury",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set('juryToken', data.token);"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Content-Type", "value": "application/json" }],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"username\": \"jury1\",\n  \"password\": \"Passer123\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/auth/login", "host": ["{{baseUrl}}"], "path": ["api", "auth", "login"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "2. Teams",
+      "item": [
+        {
+          "name": "Create Team (Participant 1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set('teamId', data.id);",
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{participantToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"name\": \"Team Innovators\"\n}" },
+            "url": { "raw": "{{baseUrl}}/api/teams", "host": ["{{baseUrl}}"], "path": ["api", "teams"] }
+          }
+        },
+        {
+          "name": "Join Team (Participant 2)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{participant2Token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/teams/{{teamId}}/join", "host": ["{{baseUrl}}"], "path": ["api", "teams", "{{teamId}}", "join"] }
+          }
+        },
+        {
+          "name": "Get All Teams",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{participantToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/teams", "host": ["{{baseUrl}}"], "path": ["api", "teams"] }
+          }
+        },
+        {
+          "name": "Get Team Members",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{participantToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/teams/{{teamId}}/members", "host": ["{{baseUrl}}"], "path": ["api", "teams", "{{teamId}}", "members"] }
+          }
+        },
+        {
+          "name": "Get My Team",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{participantToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/teams/me", "host": ["{{baseUrl}}"], "path": ["api", "teams", "me"] }
+          }
+        },
+        {
+          "name": "Leave Team (Participant 2)",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{participant2Token}}" }],
+            "url": { "raw": "{{baseUrl}}/api/teams/{{teamId}}/leave", "host": ["{{baseUrl}}"], "path": ["api", "teams", "{{teamId}}", "leave"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "3. Projects",
+      "item": [
+        {
+          "name": "Submit Project (Participant 1)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "pm.collectionVariables.set('projectId', data.id);",
+                  "pm.test('Status 201', () => pm.response.to.have.status(201));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{participantToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Smart Attendance App\",\n  \"description\": \"Application de pointage par reconnaissance faciale\",\n  \"githubLink\": \"https://github.com/team-innovators/smart-attendance\"\n}"
+            },
+            "url": {
+              "raw": "{{baseUrl}}/api/projects?teamId={{teamId}}",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "projects"],
+              "query": [{ "key": "teamId", "value": "{{teamId}}" }]
+            }
+          }
+        },
+        {
+          "name": "Get All Projects",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{participantToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/projects", "host": ["{{baseUrl}}"], "path": ["api", "projects"] }
+          }
+        },
+        {
+          "name": "Get Project By Id",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{participantToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/projects/{{projectId}}", "host": ["{{baseUrl}}"], "path": ["api", "projects", "{{projectId}}"] }
+          }
+        },
+        {
+          "name": "Update Project (Participant 1)",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{participantToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Smart Attendance App v2\",\n  \"description\": \"Description mise a jour avant deadline\",\n  \"githubLink\": \"https://github.com/team-innovators/smart-attendance\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/projects/{{projectId}}", "host": ["{{baseUrl}}"], "path": ["api", "projects", "{{projectId}}"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "4. Jury",
+      "item": [
+        {
+          "name": "Get Projects To Evaluate",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{juryToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/jury/projects", "host": ["{{baseUrl}}"], "path": ["api", "jury", "projects"] }
+          }
+        },
+        {
+          "name": "Evaluate Project",
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{juryToken}}" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"projectId\": {{projectId}},\n  \"innovationScore\": 17,\n  \"technicalScore\": 15,\n  \"presentationScore\": 16,\n  \"comment\": \"Bonne idee, execution technique solide.\"\n}"
+            },
+            "url": { "raw": "{{baseUrl}}/api/jury/evaluations", "host": ["{{baseUrl}}"], "path": ["api", "jury", "evaluations"] }
+          }
+        },
+        {
+          "name": "Get Evaluations For Project",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{juryToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/jury/projects/{{projectId}}/evaluations", "host": ["{{baseUrl}}"], "path": ["api", "jury", "projects", "{{projectId}}", "evaluations"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "5. Leaderboard",
+      "item": [
+        {
+          "name": "Get Leaderboard (Jury - avant publication)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{juryToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/leaderboard", "host": ["{{baseUrl}}"], "path": ["api", "leaderboard"] }
+          }
+        },
+        {
+          "name": "Get Leaderboard (Participant - doit echouer avant publication)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{participantToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/leaderboard", "host": ["{{baseUrl}}"], "path": ["api", "leaderboard"] }
+          }
+        }
+      ]
+    },
+    {
+      "name": "6. Admin",
+      "item": [
+        {
+          "name": "Get All Users",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const data = pm.response.json();",
+                  "if (Array.isArray(data) && data.length > 0) { pm.collectionVariables.set('userIdToManage', data[data.length-1].id); }"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/admin/users", "host": ["{{baseUrl}}"], "path": ["api", "admin", "users"] }
+          }
+        },
+        {
+          "name": "Update User Role",
+          "request": {
+            "method": "PUT",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" },
+              { "key": "Authorization", "value": "Bearer {{adminToken}}" }
+            ],
+            "body": { "mode": "raw", "raw": "{\n  \"role\": \"ROLE_JURY\"\n}" },
+            "url": { "raw": "{{baseUrl}}/api/admin/users/{{userIdToManage}}/role", "host": ["{{baseUrl}}"], "path": ["api", "admin", "users", "{{userIdToManage}}", "role"] }
+          }
+        },
+        {
+          "name": "Get All Projects (Admin)",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/admin/projects", "host": ["{{baseUrl}}"], "path": ["api", "admin", "projects"] }
+          }
+        },
+        {
+          "name": "Publish Results",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/admin/results/publish", "host": ["{{baseUrl}}"], "path": ["api", "admin", "results", "publish"] }
+          }
+        },
+        {
+          "name": "Get Results Status",
+          "request": {
+            "method": "GET",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/admin/results/status", "host": ["{{baseUrl}}"], "path": ["api", "admin", "results", "status"] }
+          }
+        },
+        {
+          "name": "Unpublish Results",
+          "request": {
+            "method": "POST",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/admin/results/unpublish", "host": ["{{baseUrl}}"], "path": ["api", "admin", "results", "unpublish"] }
+          }
+        },
+        {
+          "name": "Delete Project",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/admin/projects/{{projectId}}", "host": ["{{baseUrl}}"], "path": ["api", "admin", "projects", "{{projectId}}"] }
+          }
+        },
+        {
+          "name": "Delete Team",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/admin/teams/{{teamId}}", "host": ["{{baseUrl}}"], "path": ["api", "admin", "teams", "{{teamId}}"] }
+          }
+        },
+        {
+          "name": "Delete User",
+          "request": {
+            "method": "DELETE",
+            "header": [{ "key": "Authorization", "value": "Bearer {{adminToken}}" }],
+            "url": { "raw": "{{baseUrl}}/api/admin/users/{{userIdToManage}}", "host": ["{{baseUrl}}"], "path": ["api", "admin", "users", "{{userIdToManage}}"] }
+          }
+        }
+      ]
+    }
+  ]
+}
